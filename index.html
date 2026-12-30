@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pembongkar Shortlink</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--fg:#17181c;--line:#ccd0d8;--accent:#2457d6}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--card:#1d1f24;--fg:#eceef2;--line:#3a3e47;--accent:#3d6fe8}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}
+main{max-width:480px;margin:auto;background:var(--card);padding:20px;border-radius:12px}
+input,button{box-sizing:border-box;width:100%;padding:12px;margin-top:8px;border-radius:8px;font:inherit}
+input{border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+button{border:0;background:var(--accent);color:#fff}
+#hasil{margin-top:16px;word-break:break-all}
+#hasil a{color:var(--accent);display:block;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h2>Pembongkar Shortlink</h2>
+  <input id="link" type="url" placeholder="Tempel link di sini">
+  <button id="tombol">Bongkar</button>
+  <div id="hasil"></div>
+</main>
+<script>
+function decode(v) {
+  if (/^https?:\/\//i.test(v)) return v;
+  try {
+    const t = atob(v.replace(/-/g, '+').replace(/_/g, '/'));
+    return /^https?:\/\//i.test(t) ? t : null;
+  } catch (e) { return null; }
+}
+
+document.getElementById('tombol').onclick = function () {
+  const hasil = document.getElementById('hasil');
+  let url;
+  try { url = new URL(document.getElementById('link').value.trim()); }
+  catch (e) { hasil.textContent = 'Link tidak valid.'; return; }
+
+  const kandidat = [...url.searchParams.values(), ...url.pathname.split('/'), url.hash.slice(1)];
+  const temuan = [...new Set(kandidat.map(decode).filter(Boolean))];
+
+  hasil.textContent = temuan.length
+    ? 'Tujuan ditemukan:'
+    : 'Tujuan tidak ada di dalam URL. Link ini harus dibuka di browser (pakai userscript).';
+
+  for (const t of temuan) {
+    const a = document.createElement('a');
+    a.href = a.textContent = t;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    hasil.appendChild(a);
+  }
+};
+</script>
+</body>
+</html>
